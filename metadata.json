@@ -1,0 +1,8 @@
+{
+  "name": "Remix Klassy Print - Custom Gifts \u0026 Printing",
+  "description": "Custom photo mugs, printed t-shirts, cushions, mobile covers, photo frames and personalized gifts shop in Rajpur, Rohtas, Bihar.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

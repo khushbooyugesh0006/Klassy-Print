@@ -1,0 +1,486 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A customizable print product in the Klassy Print store catalog.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sku": { "type": "string", "maxLength": 80 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "categoryName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "price": { "type": "number" },
+        "originalPrice": { "type": "number" },
+        "costPrice": { "type": "number" },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "integer" },
+        "description": { "type": "string", "maxLength": 4000 },
+        "shortDescription": { "type": "string", "maxLength": 300 },
+        "seoTitle": { "type": "string", "maxLength": 200 },
+        "image": { "type": "string", "minLength": 1, "maxLength": 450000 },
+        "additionalImages": { "type": "array" },
+        "isCustomizable": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "isTrending": { "type": "boolean" },
+        "isBestSeller": { "type": "boolean" },
+        "isNew": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["Active", "Draft", "Out of Stock"] },
+        "stock": { "type": "integer" },
+        "lowStockThreshold": { "type": "integer" },
+        "viewCount": { "type": "integer" },
+        "customizationOptions": { "type": "object" },
+        "tags": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "category",
+        "categoryName",
+        "price",
+        "description",
+        "shortDescription",
+        "image",
+        "isCustomizable",
+        "stock",
+        "rating",
+        "reviewCount",
+        "tags",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CategoryInfo": {
+      "title": "CategoryInfo",
+      "description": "Store product category metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "hindiName": { "type": "string", "maxLength": 120 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "icon": { "type": "string", "maxLength": 20 },
+        "description": { "type": "string", "maxLength": 500 },
+        "image": { "type": "string", "maxLength": 450000 },
+        "itemCount": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "hindiName", "slug", "icon", "description", "image", "itemCount", "updatedAt"]
+    },
+    "HeroBanner": {
+      "title": "HeroBanner",
+      "description": "Homepage hero slider banner.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kicker": { "type": "string", "maxLength": 120 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "highlight": { "type": "string", "maxLength": 160 },
+        "subtitle": { "type": "string", "maxLength": 300 },
+        "priceTag": { "type": "string", "maxLength": 80 },
+        "image": { "type": "string", "maxLength": 450000 },
+        "imageAlt": { "type": "string", "maxLength": 200 },
+        "categoryId": { "type": "string", "maxLength": 100 },
+        "ctaLabel": { "type": "string", "maxLength": 60 },
+        "isActive": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "kicker",
+        "title",
+        "highlight",
+        "subtitle",
+        "priceTag",
+        "image",
+        "imageAlt",
+        "categoryId",
+        "ctaLabel",
+        "isActive",
+        "updatedAt"
+      ]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Promotional discount voucher.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "discountPercentage": { "type": "number" },
+        "minOrderValue": { "type": "number" },
+        "minOrderAmount": { "type": "number" },
+        "description": { "type": "string", "maxLength": 300 },
+        "isActive": { "type": "boolean" },
+        "expiresAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "discountPercentage", "minOrderValue", "description", "isActive", "createdAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order record containing shipping details and purchased items.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 40 },
+        "invoiceNumber": { "type": "string", "maxLength": 80 },
+        "invoiceDate": { "type": "string", "maxLength": 40 },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "customerMobile": { "type": "string", "minLength": 10, "maxLength": 20 },
+        "customerEmail": { "type": "string", "maxLength": 160 },
+        "shippingAddress": { "type": "object" },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "discount": { "type": "number" },
+        "shipping": { "type": "number" },
+        "total": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Pending",
+            "Confirmed",
+            "Order Placed",
+            "Order Confirmed",
+            "Processing",
+            "In Design",
+            "Design/Customization",
+            "Printing",
+            "Packed",
+            "Shipped",
+            "Out for Delivery",
+            "Delivered",
+            "Cancelled",
+            "Returned"
+          ]
+        },
+        "paymentMethod": { "type": "string", "enum": ["UPI", "COD", "Online Payment"] },
+        "paymentStatus": { "type": "string", "enum": ["Pending", "Paid", "Refunded"] },
+        "trackingNumber": { "type": "string", "maxLength": 100 },
+        "whatsappOrdered": { "type": "boolean" },
+        "customerSessionId": { "type": "string", "maxLength": 128, "pattern": "^cs_[a-f0-9]{32}$" },
+        "verifiedMobile": { "type": "string", "minLength": 10, "maxLength": 20 },
+        "otpVerified": { "type": "boolean" },
+        "orderVerificationToken": { "type": "string", "maxLength": 128, "pattern": "^kpa_[a-f0-9]{64}$" },
+        "razorpayPaymentId": { "type": "string", "maxLength": 128 },
+        "razorpayOrderId": { "type": "string", "maxLength": 128 },
+        "paymentMode": { "type": "string", "enum": ["test", "live", "unconfigured"] },
+        "documentSettingsSnapshot": { "type": "object" },
+        "invoiceThemeId": { "type": "string", "maxLength": 80 },
+        "invoiceThemeSnapshot": { "$ref": "#/entities/InvoiceTheme" },
+        "dueDate": { "type": "string", "maxLength": 40 },
+        "gstRate": { "type": "number" },
+        "documentNotes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "date",
+        "customerName",
+        "customerMobile",
+        "shippingAddress",
+        "items",
+        "subtotal",
+        "discount",
+        "shipping",
+        "total",
+        "status",
+        "paymentMethod",
+        "paymentStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderTracking": {
+      "title": "OrderTracking",
+      "description": "Non-PII public order tracking summary keyed by Order ID.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 40 },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Pending",
+            "Confirmed",
+            "Order Placed",
+            "Order Confirmed",
+            "Processing",
+            "In Design",
+            "Design/Customization",
+            "Printing",
+            "Packed",
+            "Shipped",
+            "Out for Delivery",
+            "Delivered",
+            "Cancelled",
+            "Returned"
+          ]
+        },
+        "trackingNumber": { "type": "string", "maxLength": 100 },
+        "itemSummary": { "type": "string", "maxLength": 300 },
+        "total": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["UPI", "COD", "Online Payment"] },
+        "paymentStatus": { "type": "string", "enum": ["Pending", "Paid", "Refunded"] },
+        "citySummary": { "type": "string", "maxLength": 120 },
+        "customerSessionId": { "type": "string", "maxLength": 128, "pattern": "^cs_[a-f0-9]{32}$" },
+        "otpVerified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderId",
+        "date",
+        "status",
+        "itemSummary",
+        "total",
+        "paymentMethod",
+        "paymentStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Store website, shipping, and invoice document settings.",
+      "type": "object",
+      "properties": {
+        "timings": { "type": "string", "maxLength": 200 },
+        "announcementText": { "type": "string", "maxLength": 240 },
+        "freeShippingThreshold": { "type": "number" },
+        "defaultShippingFee": { "type": "number" },
+        "lowStockThreshold": { "type": "integer" },
+        "whatsappNumber": { "type": "string", "maxLength": 20 },
+        "storePhone": { "type": "string", "maxLength": 20 },
+        "storeAddress": { "type": "string", "maxLength": 300 },
+        "ownerName": { "type": "string", "maxLength": 120 },
+        "businessName": { "type": "string", "maxLength": 120 },
+        "businessLogo": { "type": "string", "maxLength": 120000 },
+        "warehouseAddress": { "type": "string", "maxLength": 400 },
+        "invoiceDesign": { "type": "string", "enum": ["classic", "modern", "minimal"] },
+        "shippingLabelDesign": { "type": "string", "enum": ["standard", "compact", "thermal-bold"] },
+        "shippingLabelFormat": { "type": "string", "enum": ["A4", "4x6"] },
+        "signatureImage": { "type": "string", "maxLength": 120000 },
+        "stampImage": { "type": "string", "maxLength": 120000 },
+        "invoiceFooter": { "type": "string", "maxLength": 400 },
+        "businessEmail": { "type": "string", "maxLength": 160 },
+        "businessWebsite": { "type": "string", "maxLength": 200 },
+        "gstNumber": { "type": "string", "maxLength": 40 },
+        "bankName": { "type": "string", "maxLength": 120 },
+        "bankAccountNumber": { "type": "string", "maxLength": 60 },
+        "bankIfsc": { "type": "string", "maxLength": 30 },
+        "upiId": { "type": "string", "maxLength": 100 },
+        "defaultGstRate": { "type": "number" },
+        "invoiceTerms": { "type": "string", "maxLength": 800 },
+        "socialInstagram": { "type": "string", "maxLength": 160 },
+        "socialFacebook": { "type": "string", "maxLength": 160 },
+        "socialYoutube": { "type": "string", "maxLength": 160 },
+        "defaultInvoiceThemeId": { "type": "string", "maxLength": 80 },
+        "defaultInvoiceTheme": { "$ref": "#/entities/InvoiceTheme" },
+        "favoriteThemeIds": { "type": "array" },
+        "recentThemeIds": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["timings", "updatedAt"]
+    },
+    "InvoiceTheme": {
+      "title": "InvoiceTheme",
+      "description": "Custom or customized invoice theme configuration created in Admin Invoice Theme Studio.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 60 },
+        "colorTag": { "type": "string", "maxLength": 40 },
+        "styleTag": { "type": "string", "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 300 },
+        "isCustom": { "type": "boolean" },
+        "baseThemeId": { "type": "string", "maxLength": 80 },
+        "popularityScore": { "type": "number" },
+        "createdOrder": { "type": "integer" },
+        "primaryColor": { "type": "string", "maxLength": 30 },
+        "secondaryColor": { "type": "string", "maxLength": 30 },
+        "backgroundColor": { "type": "string", "maxLength": 30 },
+        "textColor": { "type": "string", "maxLength": 30 },
+        "headerColor": { "type": "string", "maxLength": 30 },
+        "headerTextColor": { "type": "string", "maxLength": 30 },
+        "tableHeaderColor": { "type": "string", "maxLength": 30 },
+        "tableHeaderTextColor": { "type": "string", "maxLength": 30 },
+        "borderColor": { "type": "string", "maxLength": 30 },
+        "footerColor": { "type": "string", "maxLength": 30 },
+        "footerTextColor": { "type": "string", "maxLength": 30 },
+        "accentTint": { "type": "string", "maxLength": 30 },
+        "fontFamily": { "type": "string", "maxLength": 60 },
+        "fontSize": { "type": "string", "enum": ["xs", "sm", "md", "lg"] },
+        "headingSize": { "type": "string", "enum": ["sm", "md", "lg", "xl"] },
+        "textWeight": { "type": "string", "enum": ["normal", "medium", "semibold", "bold"] },
+        "textAlignment": { "type": "string", "enum": ["left", "center", "right"] },
+        "headerStyle": { "type": "string", "maxLength": 40 },
+        "bodyArchitecture": { "type": "string", "maxLength": 40 },
+        "headerPosition": { "type": "string", "maxLength": 40 },
+        "logoPosition": { "type": "string", "maxLength": 20 },
+        "titlePosition": { "type": "string", "maxLength": 30 },
+        "customerPosition": { "type": "string", "maxLength": 30 },
+        "tableLayout": { "type": "string", "maxLength": 30 },
+        "paymentLayout": { "type": "string", "maxLength": 30 },
+        "footerLayout": { "type": "string", "maxLength": 30 },
+        "signaturePosition": { "type": "string", "maxLength": 30 },
+        "borderRadius": { "type": "string", "maxLength": 20 },
+        "borderStyle": { "type": "string", "enum": ["solid", "double", "dashed"] },
+        "surfacePattern": { "type": "string", "maxLength": 30 },
+        "orientation": { "type": "string", "enum": ["portrait", "landscape"] },
+        "showTaxGst": { "type": "boolean" },
+        "showBankDetails": { "type": "boolean" },
+        "showUpiDetails": { "type": "boolean" },
+        "showSocialIcons": { "type": "boolean" },
+        "showTerms": { "type": "boolean" },
+        "invoiceHeadingText": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "category", "primaryColor", "orientation", "createdAt", "updatedAt"]
+    },
+    "CustomerRecord": {
+      "title": "CustomerRecord",
+      "description": "Synced store customer directory record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "mobile": { "type": "string", "minLength": 10, "maxLength": 20 },
+        "email": { "type": "string", "maxLength": 160 },
+        "city": { "type": "string", "maxLength": 120 },
+        "customerSessionId": { "type": "string", "maxLength": 128, "pattern": "^cs_[a-f0-9]{32}$" },
+        "otpVerified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "mobile", "createdAt", "updatedAt"]
+    },
+    "ProductReview": {
+      "title": "ProductReview",
+      "description": "Customer product review and rating moderated by Admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "maxLength": 128 },
+        "productName": { "type": "string", "maxLength": 160 },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["Pending", "Approved", "Hidden"] },
+        "adminReply": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "productName", "customerName", "rating", "comment", "status", "createdAt", "updatedAt"]
+    },
+    "AdminActivity": {
+      "title": "AdminActivity",
+      "description": "Real store transaction and catalog audit event log.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": {
+          "type": "string",
+          "enum": [
+            "New Order Received",
+            "New Customer Registered",
+            "Product Added",
+            "Product Updated",
+            "Stock Updated",
+            "Payment Received",
+            "Order Delivered"
+          ]
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "detail": { "type": "string", "maxLength": 300 },
+        "amount": { "type": "number" },
+        "refId": { "type": "string", "maxLength": 128 },
+        "customerSessionId": { "type": "string", "maxLength": 128, "pattern": "^cs_[a-f0-9]{32}$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "title", "detail", "createdAt"]
+    },
+    "CustomerSession": {
+      "title": "CustomerSession",
+      "description": "Server-verified WhatsApp OTP customer session proof.",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string", "maxLength": 128, "pattern": "^cs_[a-f0-9]{32}$" },
+        "verifiedMobile": { "type": "string", "minLength": 10, "maxLength": 20 },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "otpVerified": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sessionId", "verifiedMobile", "customerName", "otpVerified", "active", "createdAt", "expiresAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized store admin marker document.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Permanent store catalog products."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/CategoryInfo" },
+      "description": "Store product categories."
+    },
+    "/banners/{bannerId}": {
+      "schema": { "$ref": "#/entities/HeroBanner" },
+      "description": "Homepage hero promotional banners."
+    },
+    "/coupons/{couponId}": {
+      "schema": { "$ref": "#/entities/Coupon" },
+      "description": "Discount coupons."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders with shipping PII restricted to admin reads."
+    },
+    "/orderTracking/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderTracking" },
+      "description": "Public non-PII tracking status keyed by exact orderId."
+    },
+    "/storeSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Store website metadata and settings."
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/CustomerRecord" },
+      "description": "Synced store customer directory restricted to Admin reads."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/ProductReview" },
+      "description": "Customer product reviews moderated by Admin."
+    },
+    "/adminActivity/{activityId}": {
+      "schema": { "$ref": "#/entities/AdminActivity" },
+      "description": "Recent store transactions & inventory audit feed for Admin."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin UIDs authorized for catalog and order management."
+    },
+    "/customerSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/CustomerSession" },
+      "description": "Verified WhatsApp OTP customer checkout session proofs."
+    },
+    "/invoiceThemes/{themeId}": {
+      "schema": { "$ref": "#/entities/InvoiceTheme" },
+      "description": "Admin-managed custom invoice theme presets for Invoice Theme Studio."
+    }
+  }
+}

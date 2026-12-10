@@ -1,0 +1,41 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAuthorizedAdmin() {
+      return request.auth != null && (
+        (
+          request.auth.token.email_verified == true &&
+          request.auth.token.email.lower() == 'khushbooyugesh0006@gmail.com'
+        ) || (
+          'phone_number' in request.auth.token &&
+          request.auth.token.phone_number == '+919905542661'
+        )
+      );
+    }
+
+    function isValidImageUpload() {
+      return request.resource != null
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    // Product gallery and storefront images: public read, admin-only validated upload
+    match /products/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAuthorizedAdmin() && isValidImageUpload();
+      allow delete: if isAuthorizedAdmin();
+    }
+
+    // Store logos, stamps, signatures, and banners: public read, admin-only validated upload
+    match /store/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAuthorizedAdmin() && isValidImageUpload();
+      allow delete: if isAuthorizedAdmin();
+    }
+
+    // Default deny for everything else
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
