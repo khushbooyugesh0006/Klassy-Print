@@ -3,7 +3,14 @@ import { Tag, Sparkles, Copy, Check, ArrowRight, Gift } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
 export const OffersPage: React.FC = () => {
-  const { coupons, applyCoupon, setActiveTab, addToast } = useApp();
+  const {
+    coupons,
+    applyCoupon,
+    setActiveTab,
+    isFestivalThemeActive,
+    festivalSettings,
+    activeFestivalPreset
+  } = useApp();
   const [copiedCode, setCopiedCode] = React.useState<string | null>(null);
 
   const handleCopy = (code: string) => {
@@ -64,6 +71,59 @@ export const OffersPage: React.FC = () => {
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+          {isFestivalThemeActive &&
+            festivalSettings.couponCode.trim() &&
+            festivalSettings.discountPercentage > 0 && (
+              <div
+                className="rounded-lg p-4 sm:p-5 border-2 border-dashed shadow-xs flex flex-col justify-between space-y-3 text-white"
+                style={{
+                  background: activeFestivalPreset.bannerGradient,
+                  borderColor: activeFestivalPreset.accentColor
+                }}
+              >
+                <div className="flex items-start justify-between">
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider bg-black/30 text-amber-200 px-2 py-0.5 rounded">
+                      {activeFestivalPreset.symbolText} {activeFestivalPreset.nameHindi} Festival Deal
+                    </span>
+                    <h3 className="font-black text-xl text-white mt-1.5">
+                      {festivalSettings.discountPercentage}% OFF
+                    </h3>
+                    <p className="text-xs text-slate-100 mt-1 line-clamp-2">
+                      {festivalSettings.offerTitle}
+                    </p>
+                  </div>
+                  <div className="w-9 h-9 rounded-lg bg-white/15 text-amber-300 flex items-center justify-center shrink-0">
+                    <Sparkles className="w-4 h-4" />
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-white/20 flex items-center justify-between gap-2.5">
+                  <div className="font-mono font-black text-xs sm:text-sm text-slate-900 bg-amber-300 px-2.5 py-1.5 rounded-lg">
+                    {festivalSettings.couponCode.trim().toUpperCase()}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(festivalSettings.couponCode.trim().toUpperCase())}
+                    className="px-3.5 py-2 rounded-lg bg-white hover:bg-amber-50 text-slate-900 font-bold text-xs flex items-center gap-1.5 shadow-xs transition-transform active:scale-95"
+                  >
+                    {copiedCode === festivalSettings.couponCode.trim().toUpperCase() ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>Applied!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5 text-[#2874f0]" />
+                        <span>Copy &amp; Apply</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            )}
+
           {coupons.map((cp) => (
             <div
               key={cp.id || cp.code}

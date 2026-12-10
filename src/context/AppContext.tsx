@@ -37,7 +37,10 @@ import {
   AdminActivityType,
   StoreSettingsData,
   PostLoginRedirectTarget,
-  InvoiceThemeConfig
+  InvoiceThemeConfig,
+  FestivalId,
+  FestivalSettingsData,
+  FestivalThemePreset
 } from '../types';
 import {
   INITIAL_COUPONS,
@@ -46,6 +49,12 @@ import {
   normalizeBannerImageUrl,
   STORE_INFO
 } from '../data/mockData';
+import {
+  DEFAULT_FESTIVAL_SETTINGS,
+  FESTIVAL_IDS,
+  getFestivalPreset,
+  isFestivalActiveNow
+} from '../data/festivalThemes';
 import {
   BUILT_IN_INVOICE_THEMES,
   DEFAULT_INVOICE_THEME,
@@ -171,6 +180,15 @@ interface AppContextType {
   updateStoreTimings: (timings: string) => Promise<void>;
   storeSettings: StoreSettingsData;
   updateStoreSettings: (updates: Partial<StoreSettingsData>) => Promise<boolean>;
+
+  // Festival Theme & Offer Management
+  festivalSettings: FestivalSettingsData;
+  activeFestivalPreset: FestivalThemePreset;
+  isFestivalThemeActive: boolean;
+  userFestivalAnimationEnabled: boolean;
+  effectiveFestivalAnimationsEnabled: boolean;
+  toggleUserFestivalAnimation: () => void;
+  updateFestivalSettings: (nextSettings: FestivalSettingsData) => Promise<boolean>;
 
   // Firebase Auth & Sync State
   firebaseUser: User | null;
@@ -411,6 +429,20 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [adminActivities, setAdminActivities] = useState<AdminActivity[]>([]);
   const [customInvoiceThemes, setCustomInvoiceThemes] = useState<InvoiceThemeConfig[]>([]);
   const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
+
+  // Festival Theme & Offer State (Real-time Firestore sync + User animation toggle)
+  const [festivalSettings, setFestivalSettings] = useState<FestivalSettingsData>(
+    DEFAULT_FESTIVAL_SETTINGS
+  );
+  const [festivalClockTick, setFestivalClockTick] = useState<number>(() => Date.now());
+  const [userFestivalAnimationEnabled, setUserFestivalAnimationEnabled] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('klassy_festival_animations_pref');
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
 
   // Customer Direct Buy Now Item (bypasses Cart completely)
   const [directCheckoutItem, setDirectCheckoutItem] = useState<CartItem | null>(null);
@@ -939,6 +971,72 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     return () => unsubscribe();
   }, []);
 
+  // Real-time Firestore listener: Festival Special Theme & Offer Settings
+  useEffect(() => {
+    const unsubscribe = onSnapshot(
+      doc(db, 'festivalSettings', 'current'),
+      (docSnap) => {
+        if (!docSnap.exists()) {
+          setFestivalSettings(DEFAULT_FESTIVAL_SETTINGS);
+          return;
+        }
+        const raw = docSnap.data();
+        const rawFestivalId = String(raw?.activeFestivalId || 'diwali');
+        const safeFestivalId: FestivalId = FESTIVAL_IDS.includes(rawFestivalId as FestivalId)
+          ? (rawFestivalId as FestivalId)
+          : 'diwali';
+        const preset = getFestivalPreset(safeFestivalId);
+
+        setFestivalSettings({
+          enabled: Boolean(raw?.enabled),
+          mode: raw?.mode === 'auto' ? 'auto' : 'manual',
+          activeFestivalId: safeFestivalId,
+          startDate: typeof raw?.startDate === 'string' ? raw.startDate : '',
+          endDate: typeof raw?.endDate === 'string' ? raw.endDate : '',
+          animationsEnabled:
+            typeof raw?.animationsEnabled === 'boolean' ? raw.animationsEnabled : true,
+          bannerEnabled: typeof raw?.bannerEnabled === 'boolean' ? raw.bannerEnabled : true,
+          bannerImage: typeof raw?.bannerImage === 'string' ? raw.bannerImage : '',
+          offerTitle:
+            typeof raw?.offerTitle === 'string' && raw.offerTitle.trim()
+              ? raw.offerTitle
+              : preset.defaultOfferTitle,
+          offerDescription:
+            typeof raw?.offerDescription === 'string' && raw.offerDescription.trim()
+              ? raw.offerDescription
+              : preset.defaultOfferDescription,
+          discountPercentage:
+            typeof raw?.discountPercentage === 'number' && Number.isFinite(raw.discountPercentage)
+              ? Math.max(0, Math.min(95, raw.discountPercentage))
+              : preset.defaultDiscountPercentage,
+          couponCode:
+            typeof raw?.couponCode === 'string'
+              ? raw.couponCode
+              : preset.defaultCouponCode,
+          ctaLabel:
+            typeof raw?.ctaLabel === 'string' && raw.ctaLabel.trim()
+              ? raw.ctaLabel
+              : preset.defaultCtaLabel,
+          featuredProductIds: Array.isArray(raw?.featuredProductIds)
+            ? raw.featuredProductIds.map((id) => String(id)).slice(0, 24)
+            : []
+        });
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.GET, 'festivalSettings/current');
+      }
+    );
+    return () => unsubscribe();
+  }, []);
+
+  // Re-evaluate auto festival schedule every minute so date boundary changes apply live
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setFestivalClockTick(Date.now());
+    }, 60000);
+    return () => clearInterval(timer);
+  }, []);
+
   // Real-time Firestore listener: Custom Invoice Themes (Admin Theme Studio)
   useEffect(() => {
     if (!isCloudAdminReady) {
@@ -1339,6 +1437,119 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     } catch (error) {
       addToast('Failed to save store settings.', 'error');
       handleFirestoreError(error, OperationType.WRITE, 'storeSettings/general');
+      return false;
+    }
+  };
+
+  // Computed Active Festival Theme & Shopper Controls
+  const activeFestivalPreset = React.useMemo(
+    () => getFestivalPreset(festivalSettings.activeFestivalId),
+    [festivalSettings.activeFestivalId]
+  );
+
+  const isFestivalThemeActive = React.useMemo(
+    () => isFestivalActiveNow(festivalSettings, new Date(festivalClockTick)),
+    [festivalSettings, festivalClockTick]
+  );
+
+  const effectiveFestivalAnimationsEnabled =
+    isFestivalThemeActive && festivalSettings.animationsEnabled && userFestivalAnimationEnabled;
+
+  const toggleUserFestivalAnimation = useCallback(() => {
+    setUserFestivalAnimationEnabled((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('klassy_festival_animations_pref', String(next));
+      } catch {
+        // ignore storage errors
+      }
+      addToast(
+        next ? 'Festival animations turned ON ✨' : 'Festival animations paused cleanly.',
+        'info'
+      );
+      return next;
+    });
+  }, [addToast]);
+
+  const updateFestivalSettings = async (nextSettings: FestivalSettingsData): Promise<boolean> => {
+    if (!isCloudAdminReady) {
+      addToast('Please sign in as Admin to publish Festival Theme settings.', 'error');
+      return false;
+    }
+    const safeId: FestivalId = FESTIVAL_IDS.includes(nextSettings.activeFestivalId)
+      ? nextSettings.activeFestivalId
+      : 'diwali';
+    const cleanBannerImg =
+      nextSettings.bannerImage && nextSettings.bannerImage.trim().length > 0
+        ? nextSettings.bannerImage.trim()
+        : undefined;
+
+    if (cleanBannerImg && cleanBannerImg.length > 450000) {
+      addToast(
+        'Festival banner image is too large (>439 KB). Please compress or use a smaller image.',
+        'error'
+      );
+      return false;
+    }
+
+    const payload = stripUndefined({
+      enabled: Boolean(nextSettings.enabled),
+      mode: nextSettings.mode === 'auto' ? 'auto' : 'manual',
+      activeFestivalId: safeId,
+      startDate: String(nextSettings.startDate || '').trim().slice(0, 20),
+      endDate: String(nextSettings.endDate || '').trim().slice(0, 20),
+      animationsEnabled: Boolean(nextSettings.animationsEnabled),
+      bannerEnabled: Boolean(nextSettings.bannerEnabled),
+      bannerImage: cleanBannerImg,
+      offerTitle: String(nextSettings.offerTitle || '').trim().slice(0, 160),
+      offerDescription: String(nextSettings.offerDescription || '').trim().slice(0, 400),
+      discountPercentage: Math.max(
+        0,
+        Math.min(95, Math.round(Number(nextSettings.discountPercentage || 0)))
+      ),
+      couponCode: String(nextSettings.couponCode || '')
+        .trim()
+        .toUpperCase()
+        .slice(0, 40),
+      ctaLabel: String(nextSettings.ctaLabel || 'Shop Festival Deals')
+        .trim()
+        .slice(0, 60),
+      featuredProductIds: Array.isArray(nextSettings.featuredProductIds)
+        ? Array.from(
+            new Set(
+              nextSettings.featuredProductIds
+                .map((id) => String(id).trim().slice(0, 128))
+                .filter(Boolean)
+            )
+          ).slice(0, 24)
+        : [],
+      updatedAt: serverTimestamp()
+    });
+
+    try {
+      await setDoc(doc(db, 'festivalSettings', 'current'), payload);
+      setFestivalSettings({
+        enabled: payload.enabled,
+        mode: payload.mode as 'auto' | 'manual',
+        activeFestivalId: payload.activeFestivalId,
+        startDate: payload.startDate,
+        endDate: payload.endDate,
+        animationsEnabled: payload.animationsEnabled,
+        bannerEnabled: payload.bannerEnabled,
+        bannerImage: cleanBannerImg || '',
+        offerTitle: payload.offerTitle,
+        offerDescription: payload.offerDescription,
+        discountPercentage: payload.discountPercentage,
+        couponCode: payload.couponCode,
+        ctaLabel: payload.ctaLabel,
+        featuredProductIds: payload.featuredProductIds
+      });
+      setFestivalClockTick(Date.now());
+      addToast('Festival Theme & Offer settings saved live to Firebase! 🎉', 'success');
+      return true;
+    } catch (error) {
+      addToast('Failed to save festival settings.', 'error');
+      handleFirestoreError(error, OperationType.WRITE, 'festivalSettings/current');
       return false;
     }
   };
@@ -2858,7 +3069,26 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   const applyCoupon = (code: string): boolean => {
     const cleanedCode = code.trim().toUpperCase();
-    const found = coupons.find((c) => c.code === cleanedCode && c.isActive !== false);
+    const festivalCouponMatches =
+      isFestivalThemeActive &&
+      festivalSettings.couponCode.trim().toUpperCase() === cleanedCode &&
+      festivalSettings.discountPercentage > 0;
+
+    const found =
+      coupons.find((c) => c.code === cleanedCode && c.isActive !== false) ||
+      (festivalCouponMatches
+        ? {
+            id: `festival-${festivalSettings.activeFestivalId}`,
+            code: cleanedCode,
+            discountPercentage: festivalSettings.discountPercentage,
+            minOrderValue: 0,
+            minOrderAmount: 0,
+            description: `${activeFestivalPreset.nameEnglish} Special: ${festivalSettings.offerTitle}`,
+            isActive: true,
+            expiresAt: festivalSettings.endDate || undefined
+          }
+        : undefined);
+
     if (!found) {
       addToast('Invalid or inactive coupon code.', 'error');
       return false;
@@ -3102,6 +3332,13 @@ Please confirm order and payment details!`;
         updateStoreTimings,
         storeSettings,
         updateStoreSettings,
+        festivalSettings,
+        activeFestivalPreset,
+        isFestivalThemeActive,
+        userFestivalAnimationEnabled,
+        effectiveFestivalAnimationsEnabled,
+        toggleUserFestivalAnimation,
+        updateFestivalSettings,
         firebaseUser,
         isAuthReady,
         isCloudAdminReady,

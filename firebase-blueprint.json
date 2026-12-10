@@ -427,6 +427,58 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["email", "role", "createdAt"]
+    },
+    "FestivalSettings": {
+      "title": "FestivalSettings",
+      "description": "Festival theme, animations, schedule, banner, and festival offer configuration managed by Admin.",
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "mode": { "type": "string", "enum": ["auto", "manual"] },
+        "activeFestivalId": {
+          "type": "string",
+          "enum": [
+            "dussehra",
+            "diwali",
+            "chhath-puja",
+            "holi",
+            "raksha-bandhan",
+            "durga-puja",
+            "eid",
+            "christmas",
+            "new-year",
+            "makar-sankranti"
+          ]
+        },
+        "startDate": { "type": "string", "maxLength": 20 },
+        "endDate": { "type": "string", "maxLength": 20 },
+        "animationsEnabled": { "type": "boolean" },
+        "bannerEnabled": { "type": "boolean" },
+        "bannerImage": { "type": "string", "maxLength": 450000 },
+        "offerTitle": { "type": "string", "maxLength": 160 },
+        "offerDescription": { "type": "string", "maxLength": 400 },
+        "discountPercentage": { "type": "number" },
+        "couponCode": { "type": "string", "maxLength": 40 },
+        "ctaLabel": { "type": "string", "maxLength": 60 },
+        "featuredProductIds": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "enabled",
+        "mode",
+        "activeFestivalId",
+        "startDate",
+        "endDate",
+        "animationsEnabled",
+        "bannerEnabled",
+        "offerTitle",
+        "offerDescription",
+        "discountPercentage",
+        "couponCode",
+        "ctaLabel",
+        "featuredProductIds",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -481,6 +533,10 @@
     "/invoiceThemes/{themeId}": {
       "schema": { "$ref": "#/entities/InvoiceTheme" },
       "description": "Admin-managed custom invoice theme presets for Invoice Theme Studio."
+    },
+    "/festivalSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/FestivalSettings" },
+      "description": "Admin-managed festival special theme, animations, scheduling, and offer settings."
     }
   }
 }

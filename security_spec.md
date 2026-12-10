@@ -11,6 +11,7 @@
 
 11. Custom invoice themes in `/invoiceThemes/{themeId}` and global default theme configuration on `/storeSettings/general` can only be created, modified, or deleted by verified Admin (`isAdmin()`).
 12. Every `order` preserves its historical `invoiceThemeId` and `invoiceThemeSnapshot` at creation time; only verified Admin (`isAdmin()`) can explicitly update an existing order's invoice theme.
+13. Festival theme, animation, scheduling, and offer banner configuration in `/festivalSettings/{settingId}` is publicly readable via exact document `get` (`allow list: if false`) and can only be created or updated by verified Admin (`isAdmin()`).
 
 ## Dirty Dozen Adversarial Payloads
 1. Unauthenticated product create -> PERMISSION_DENIED
@@ -23,5 +24,5 @@
 8. Order create with tampered `status: 'Delivered'` instead of `'Order Placed'` -> PERMISSION_DENIED
 9. Order create with ghost field `isAdminApproved: true` -> PERMISSION_DENIED
 10. Unauthenticated `list` of `Pending` or `Hidden` reviews -> PERMISSION_DENIED
-11. Unauthenticated `list` on `/orderTracking` or `/adminActivity` -> PERMISSION_DENIED
-12. Non-admin write to `/admins/{uid}`, `/invoiceThemes/{themeId}`, or `/storeSettings/general` -> PERMISSION_DENIED
+11. Unauthenticated `list` on `/orderTracking`, `/festivalSettings`, or `/adminActivity` -> PERMISSION_DENIED
+12. Non-admin write to `/admins/{uid}`, `/invoiceThemes/{themeId}`, `/festivalSettings/{settingId}`, or `/storeSettings/general` -> PERMISSION_DENIED

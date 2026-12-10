@@ -468,6 +468,38 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidFestivalSettings(data) {
+      return data.keys().hasAll([
+          'enabled', 'mode', 'activeFestivalId', 'startDate', 'endDate',
+          'animationsEnabled', 'bannerEnabled', 'offerTitle', 'offerDescription',
+          'discountPercentage', 'couponCode', 'ctaLabel', 'featuredProductIds', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'enabled', 'mode', 'activeFestivalId', 'startDate', 'endDate',
+          'animationsEnabled', 'bannerEnabled', 'bannerImage', 'offerTitle', 'offerDescription',
+          'discountPercentage', 'couponCode', 'ctaLabel', 'featuredProductIds', 'updatedAt'
+        ])
+        && data.enabled is bool
+        && data.mode in ['auto', 'manual']
+        && data.activeFestivalId in [
+          'dussehra', 'diwali', 'chhath-puja', 'holi', 'raksha-bandhan',
+          'durga-puja', 'eid', 'christmas', 'new-year', 'makar-sankranti'
+        ]
+        && data.startDate is string && data.startDate.size() <= 20
+        && data.endDate is string && data.endDate.size() <= 20
+        && data.animationsEnabled is bool
+        && data.bannerEnabled is bool
+        && (!('bannerImage' in data) || (data.bannerImage is string && data.bannerImage.size() <= 450000))
+        && data.offerTitle is string && data.offerTitle.size() <= 160
+        && data.offerDescription is string && data.offerDescription.size() <= 400
+        && data.discountPercentage is number && data.discountPercentage >= 0 && data.discountPercentage <= 95
+        && data.couponCode is string && data.couponCode.size() <= 40
+        && data.ctaLabel is string && data.ctaLabel.size() <= 60
+        && data.featuredProductIds is list && data.featuredProductIds.size() <= 24
+        && (data.featuredProductIds.size() == 0 || (data.featuredProductIds[0] is string && data.featuredProductIds[0].size() <= 128))
+        && data.updatedAt is timestamp;
+    }
+
     // --- Collection Rules ---
 
     // Startup connection check document
@@ -698,6 +730,22 @@ service cloud.firestore {
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time;
       allow delete: if isAdmin() && isValidId(themeId);
+    }
+
+    // 14. Festival Special Theme & Offer Settings (Public Exact-Doc Read, Admin-Only Write)
+    match /festivalSettings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if false;
+      allow create: if isAdmin() && isValidId(settingId) && isValidFestivalSettings(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(settingId) && isValidFestivalSettings(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'enabled', 'mode', 'activeFestivalId', 'startDate', 'endDate',
+          'animationsEnabled', 'bannerEnabled', 'bannerImage', 'offerTitle', 'offerDescription',
+          'discountPercentage', 'couponCode', 'ctaLabel', 'featuredProductIds', 'updatedAt'
+        ]);
+      allow delete: if false;
     }
   }
 }

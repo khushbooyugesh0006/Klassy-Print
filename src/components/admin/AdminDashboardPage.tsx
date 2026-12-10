@@ -76,6 +76,7 @@ import {
   AdminShippingInvoiceSettingsView
 } from './AdminDocumentsViews';
 import { AdminThemeStudioView } from './AdminThemeStudioView';
+import { AdminFestivalView } from './AdminFestivalView';
 import {
   DateRangePreset,
   aggregateCustomers,
@@ -95,6 +96,7 @@ type SidebarSection =
   | 'orders'
   | 'invoices'
   | 'invoice-studio'
+  | 'festival-theme'
   | 'customers'
   | 'payments'
   | 'shipping'
@@ -126,6 +128,7 @@ export const AdminDashboardPage: React.FC = () => {
     adminActivities,
     storeSettings,
     allInvoiceThemes,
+    isFestivalThemeActive,
     isAuthReady,
     isCloudAdminReady,
     isCompletingAdminRecovery,
@@ -457,7 +460,7 @@ export const AdminDashboardPage: React.FC = () => {
     id: SidebarSection | 'logout';
     label: string;
     icon: React.ComponentType<{ className?: string }>;
-    badge?: number;
+    badge?: number | string;
   }[] = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'products', label: 'Products', icon: Package, badge: products.length },
@@ -467,6 +470,7 @@ export const AdminDashboardPage: React.FC = () => {
     { id: 'orders', label: 'Orders', icon: ShoppingBag, badge: pendingOrdersCount || undefined },
     { id: 'invoices', label: 'Invoices & Labels', icon: FileText, badge: orders.length || undefined },
     { id: 'invoice-studio', label: 'Invoice Theme Studio', icon: Palette, badge: allInvoiceThemes.length },
+    { id: 'festival-theme', label: 'Festival Theme Manager', icon: Sparkles, badge: isFestivalThemeActive ? 'LIVE' : undefined },
     { id: 'customers', label: 'Customers', icon: Users },
     { id: 'payments', label: 'Payments', icon: CreditCard },
     { id: 'shipping', label: 'Shipping & Delivery', icon: Truck },
@@ -1572,6 +1576,9 @@ export const AdminDashboardPage: React.FC = () => {
             />
           )}
           {activeSection === 'invoice-studio' && <AdminThemeStudioView />}
+          {activeSection === 'festival-theme' && (
+            <AdminFestivalView onOpenBannerManager={() => setActiveSection('website')} />
+          )}
           {activeSection === 'customers' && <AdminCustomersView globalSearch={globalSearch} />}
           {activeSection === 'payments' && <AdminPaymentsView />}
           {activeSection === 'shipping' && <AdminShippingView />}

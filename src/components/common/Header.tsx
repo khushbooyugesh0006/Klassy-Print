@@ -9,7 +9,9 @@ import {
   Phone,
   ShieldCheck,
   Truck,
-  Sparkles
+  Sparkles,
+  Pause,
+  Play
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { STORE_INFO } from '../../data/mockData';
@@ -32,7 +34,12 @@ export const Header: React.FC<HeaderProps> = ({ onOpenDocs }) => {
     setSearchQuery,
     selectedCategoryFilter,
     setSelectedCategoryFilter,
-    storeSettings
+    storeSettings,
+    isFestivalThemeActive,
+    activeFestivalPreset,
+    festivalSettings,
+    userFestivalAnimationEnabled,
+    toggleUserFestivalAnimation
   } = useApp();
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -78,6 +85,51 @@ export const Header: React.FC<HeaderProps> = ({ onOpenDocs }) => {
 
   return (
     <header className="sticky top-0 z-40 bg-[#0f172a] text-white shadow-md">
+      {/* Slim Festival Celebration Strip (Visible Only When a Festival Theme Is Active) */}
+      {isFestivalThemeActive && (
+        <div
+          className="px-3 py-1 text-[11px] font-semibold border-b border-white/15"
+          style={{
+            backgroundColor: activeFestivalPreset.stripBgColor,
+            color: activeFestivalPreset.stripTextColor
+          }}
+        >
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span aria-hidden="true" className="shrink-0">
+                {activeFestivalPreset.symbolText}
+              </span>
+              <span className="truncate">
+                {activeFestivalPreset.greetingLine}
+                {festivalSettings.couponCode
+                  ? ` • Code: ${festivalSettings.couponCode.toUpperCase()} (${festivalSettings.discountPercentage}% OFF)`
+                  : ''}
+              </span>
+            </div>
+            {festivalSettings.animationsEnabled && (
+              <button
+                type="button"
+                onClick={toggleUserFestivalAnimation}
+                aria-label="Toggle Festival Animations"
+                className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-black/25 hover:bg-black/40 text-white text-[10px] font-bold whitespace-nowrap transition-colors"
+              >
+                {userFestivalAnimationEnabled ? (
+                  <>
+                    <Pause className="w-2.5 h-2.5" />
+                    <span>Effects: ON</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="w-2.5 h-2.5" />
+                    <span>Effects: OFF</span>
+                  </>
+                )}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Top Desktop Micro Info Strip */}
       <div className="bg-[#091022] border-b border-slate-800/80 text-[11px] py-1 px-4 hidden md:block">
         <div className="max-w-7xl mx-auto flex items-center justify-between text-slate-300">

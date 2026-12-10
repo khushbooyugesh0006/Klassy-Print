@@ -7,6 +7,7 @@ import { ToastContainer } from './components/common/ToastContainer';
 import { WhatsAppFloatingButton } from './components/common/WhatsAppFloatingButton';
 import { BackToTopButton } from './components/common/BackToTopButton';
 import { DocumentationModal } from './components/common/DocumentationModal';
+import { FestivalAnimationsOverlay } from './components/festival/FestivalAnimationsOverlay';
 
 // Pages & Components
 import { HomePage } from './components/home/HomePage';
@@ -38,7 +39,9 @@ const AppContent: React.FC = () => {
     customizerProduct,
     setCustomizerProduct,
     quickViewProduct,
-    setQuickViewProduct
+    setQuickViewProduct,
+    activeFestivalPreset,
+    effectiveFestivalAnimationsEnabled
   } = useApp();
 
   const [isDocOpen, setIsDocOpen] = useState(false);
@@ -83,6 +86,11 @@ const AppContent: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#f1f3f6] text-slate-900 flex flex-col selection:bg-[#2874f0] selection:text-white font-sans antialiased overflow-x-hidden">
+      <FestivalAnimationsOverlay
+        festivalId={activeFestivalPreset.id}
+        active={effectiveFestivalAnimationsEnabled && !isFullscreenAdmin}
+      />
+
       {!isFullscreenAdmin && <Header onOpenDocs={() => setIsDocOpen(true)} />}
 
       <main className={`flex-1 ${isFullscreenAdmin ? '' : 'pb-16 md:pb-0'}`} id="main-content">

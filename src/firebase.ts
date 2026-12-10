@@ -496,6 +496,35 @@ export async function uploadProductImageToStorage(
   }
 }
 
+export async function uploadStoreAssetToStorage(
+  blobOrFile: Blob,
+  folder = 'festivals',
+  filenameHint = 'banner.jpg'
+): Promise<string> {
+  const safeFolder = folder.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40) || 'festivals';
+  const safeName = filenameHint.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 60);
+  const objectPath = `store/${safeFolder}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${safeName}`;
+  const storageRef = ref(storage, objectPath);
+
+  let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
+  const uploadPromise = uploadBytes(storageRef, blobOrFile, {
+    contentType: blobOrFile.type || 'image/jpeg'
+  });
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timeoutHandle = setTimeout(() => {
+      reject(
+        Object.assign(new Error('Storage upload timed out after 8000ms.'), {
+          code: 'storage/timeout'
+        })
+      );
+    }, 8000);
+  });
+  const snap = await Promise.race([uploadPromise, timeoutPromise]).finally(() => {
+    if (timeoutHandle) clearTimeout(timeoutHandle);
+  });
+  return getDownloadURL(snap.ref);
+}
+
 export function handleFirestoreError(
   error: unknown,
   operationType: OperationType,

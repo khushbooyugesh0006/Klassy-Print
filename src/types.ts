@@ -466,3 +466,57 @@ export interface PostLoginRedirectTarget {
 }
 
 export type AppTheme = 'ocean';
+
+export type FestivalId =
+  | 'dussehra'
+  | 'diwali'
+  | 'chhath-puja'
+  | 'holi'
+  | 'raksha-bandhan'
+  | 'durga-puja'
+  | 'eid'
+  | 'christmas'
+  | 'new-year'
+  | 'makar-sankranti';
+
+export type FestivalScheduleMode = 'auto' | 'manual';
+
+export interface FestivalThemePreset {
+  id: FestivalId;
+  nameHindi: string;
+  nameEnglish: string;
+  greetingLine: string;
+  animationLabel: string;
+  primaryColor: string;
+  secondaryColor: string;
+  accentColor: string;
+  bannerGradient: string;
+  stripBgColor: string;
+  stripTextColor: string;
+  badgeBgColor: string;
+  defaultOfferTitle: string;
+  defaultOfferDescription: string;
+  defaultDiscountPercentage: number;
+  defaultCouponCode: string;
+  defaultCtaLabel: string;
+  symbolText: string;
+}
+
+export interface FestivalSettingsData {
+  enabled: boolean;
+  mode: FestivalScheduleMode;
+  activeFestivalId: FestivalId;
+  startDate: string;
+  endDate: string;
+  animationsEnabled: boolean;
+  bannerEnabled: boolean;
+  bannerImage?: string;
+  offerTitle: string;
+  offerDescription: string;
+  discountPercentage: number;
+  couponCode: string;
+  ctaLabel: string;
+  featuredProductIds: string[];
+  updatedAt?: string;
+}
+

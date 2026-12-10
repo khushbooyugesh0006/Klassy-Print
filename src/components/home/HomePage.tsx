@@ -6,6 +6,7 @@ import { FeaturedProductsSection } from './FeaturedProductsSection';
 import { ProductSectionGrid } from './ProductSectionGrid';
 import { CustomizerPromoBanner } from './CustomizerPromoBanner';
 import { WhyChooseUs } from './WhyChooseUs';
+import { FestivalBannerAndOffers } from '../festival/FestivalBannerAndOffers';
 import { useApp } from '../../context/AppContext';
 
 export const HomePage: React.FC = () => {
@@ -28,6 +29,7 @@ export const HomePage: React.FC = () => {
   return (
     <div className="bg-[#f1f3f6]">
       <Hero />
+      <FestivalBannerAndOffers />
       <CategorySection />
       <TrendingProductsSection />
       <FeaturedProductsSection />
